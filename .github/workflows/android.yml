@@ -1,0 +1,37 @@
+name: Android APK
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-android:
+    name: Export Android APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare build directory
+        run: mkdir -p build
+
+      - name: Validate project
+        run: godot --headless --path . --editor --quit
+
+      - name: Export debug APK
+        run: godot --headless --path . --export-debug "Android" build/ResidentEvilApocalypse-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ResidentEvilApocalypse-Android-debug
+          path: build/ResidentEvilApocalypse-debug.apk
+          if-no-files-found: error
+          retention-days: 14
