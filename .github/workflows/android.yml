@@ -58,7 +58,13 @@ jobs:
         run: godot --headless --path . --editor --quit
 
       - name: Export debug APK
-        run: godot --headless --path . --export-debug "Android" build/ResidentEvilApocalypse-debug.apk
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/debug.keystore"
+          godot --headless --path . --export-debug "Android" build/ResidentEvilApocalypse-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
